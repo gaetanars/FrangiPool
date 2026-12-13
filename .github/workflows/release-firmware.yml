@@ -147,6 +147,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          # Deploy key (write) is a bypass actor of the `default-branch-pr` ruleset:
+          # GITHUB_TOKEN cannot push to main, and GitHub Actions cannot be a bypass
+          # actor on a personal-account repository.
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       - name: Download all firmware binaries
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
@@ -181,6 +185,14 @@ jobs:
             echo "${delimiter}"
           } >> "$GITHUB_OUTPUT"
           echo "- Composed release body for ${{ needs.preflight.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Move onto main tip before committing the changelog
+        # The tag may be behind main (commits merged while the release ran):
+        # committing from the tag commit would be a non-fast-forward push.
+        # Uncommitted changelog edits are carried over by the checkout.
+        run: |
+          git fetch origin main --quiet
+          git checkout -B main origin/main
 
       - name: Commit CHANGELOG.md update
         uses: stefanzweifel/git-auto-commit-action@4dc6a2eaa28d93d9006234eba20f1ae71db6dced  # v7.3.0
