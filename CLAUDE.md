@@ -49,7 +49,7 @@ esphome run frangipool-erp.yaml
 esphome logs frangipool-erp.yaml
 ```
 
-CI pins ESPHome to `esphome==2026.3.3` in [.github/workflows/validate.yml](.github/workflows/validate.yml) — match it locally when validating changes you intend to merge.
+CI pins ESPHome in [requirements.txt](requirements.txt) (bumped by Dependabot, installed by [.github/workflows/validate.yml](.github/workflows/validate.yml) and used by the release build) — match it locally (`pip install -r requirements.txt`) when validating changes you intend to merge.
 
 ### Validating local package edits
 
