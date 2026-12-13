@@ -15,9 +15,9 @@ Arguments optionnels :
 ### 1. Pré-vol (exécuter en parallèle)
 
 ```bash
-rtk git branch --show-current
-rtk git status --porcelain
-rtk git fetch origin main --quiet && rtk git log HEAD..origin/main --oneline
+git branch --show-current
+git status --porcelain
+git fetch origin main --quiet && git log HEAD..origin/main --oneline
 ```
 
 Conditions requises :
@@ -36,17 +36,17 @@ Sinon demander : **firmware** (tag `*.*.*`) ou **pcb** (tag `pcb-*.*.*`) ?
 
 **Firmware :**
 ```bash
-rtk git tag --list '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1
+git tag --list '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1
 ```
 
 **PCB :**
 ```bash
-rtk git tag --list 'pcb-[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1
+git tag --list 'pcb-[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1
 ```
 
 Puis lister les commits depuis ce tag :
 ```bash
-rtk git log <prev_tag>..HEAD --oneline
+git log <prev_tag>..HEAD --oneline
 ```
 
 Si aucun tag précédent → stopper : la CI exige un tag de base (voir `release-firmware.yml` step "Compute previous firmware tag").
@@ -93,8 +93,8 @@ Demander explicitement : **Confirmes-tu ce tag et ce push ?**
 ### 7. Tag et push
 
 ```bash
-rtk git tag <X.Y.Z>
-rtk git push origin main <X.Y.Z>
+git tag --no-sign <X.Y.Z>   # lightweight tag, matches existing tags (bypasses tag.gpgsign)
+git push origin main <X.Y.Z>
 ```
 
 Après push, indiquer à l'utilisateur :
@@ -102,4 +102,4 @@ Après push, indiquer à l'utilisateur :
   1. Générer la section CHANGELOG depuis les commits
   2. Auto-committer `CHANGELOG.md` sur main
   3. Créer la GitHub Release
-- Surveiller avec : `rtk gh run list --workflow=release-firmware.yml --limit=3`
+- Surveiller avec : `gh run list --workflow=release-firmware.yml --limit=3`
